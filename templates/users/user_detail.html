@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ user.full_name }} - User Details{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="fas fa-user me-2"></i>{{ user.full_name }}
+                <span class="badge bg-{% if user.status == 'active' %}success{% elif user.status == 'inactive' %}warning{% else %}danger{% endif %} status-badge ms-2">
+                    {{ user.get_status_display }}
+                </span>
+            </h1>
+            <div class="btn-group" role="group">
+                <a href="{% url 'users:user_update' user.id %}" class="btn btn-warning">
+                    <i class="fas fa-edit me-2"></i>Edit User
+                </a>
+                <a href="{% url 'users:user_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- User Information -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>User Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">First Name:</label>
+                        <p class="form-control-plaintext">{{ user.first_name }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Last Name:</label>
+                        <p class="form-control-plaintext">{{ user.last_name }}</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Email:</label>
+                        <p class="form-control-plaintext">
+                            <a href="mailto:{{ user.email }}" class="text-decoration-none">
+                                {{ user.email }}
+                            </a>
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Phone:</label>
+                        <p class="form-control-plaintext">
+                            {% if user.phone %}
+                                <a href="tel:{{ user.phone }}" class="text-decoration-none">
+                                    {{ user.phone }}
+                                </a>
+                            {% else %}
+                                <span class="text-muted">Not provided</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Date of Birth:</label>
+                        <p class="form-control-plaintext">
+                            {% if user.date_of_birth %}
+                                {{ user.date_of_birth|date:"F d, Y" }}
+                                {% if user.get_age %}
+                                    <small class="text-muted">({{ user.get_age }} years old)</small>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">Not provided</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">Gender:</label>
+                        <p class="form-control-plaintext">
+                            {% if user.gender %}
+                                {{ user.get_gender_display }}
+                            {% else %}
+                                <span class="text-muted">Not specified</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label class="form-label fw-bold">Address:</label>
+                        <p class="form-control-plaintext">
+                            {% if user.address %}
+                                {{ user.address|linebreaks }}
+                            {% else %}
+                                <span class="text-muted">Not provided</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Stats & Actions -->
+    <div class="col-md-4">
+        <!-- User Avatar -->
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <div class="user-avatar mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                    {{ user.first_name.0 }}{{ user.last_name.0 }}
+                </div>
+                <h5>{{ user.full_name }}</h5>
+                <p class="text-muted">{{ user.email }}</p>
+                <span class="badge bg-{% if user.status == 'active' %}success{% elif user.status == 'inactive' %}warning{% else %}danger{% endif %} status-badge">
+                    {{ user.get_status_display }}
+                </span>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-cog me-2"></i>System Information
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <small class="text-muted">Created:</small><br>
+                    <strong>{{ user.created_at|date:"M d, Y H:i" }}</strong>
+                </div>
+                <div class="mb-2">
+                    <small class="text-muted">Last Updated:</small><br>
+                    <strong>{{ user.updated_at|date:"M d, Y H:i" }}</strong>
+                </div>
+                <div>
+                    <small class="text-muted">User ID:</small><br>
+                    <code>{{ user.id }}</code>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'users:user_update' user.id %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i>Edit User
+                    </a>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="fas fa-trash me-2"></i>Delete User
+                    </button>
+                    <a href="{% url 'users:user_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to List
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete user <strong>{{ user.full_name }}</strong>?</p>
+                <p class="text-danger"><strong>This action cannot be undone!</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'users:user_delete' user.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Delete User
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

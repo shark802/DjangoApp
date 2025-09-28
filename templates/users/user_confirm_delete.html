@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete {{ user.full_name }} - User Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="fas fa-trash me-2"></i>Delete User
+            </h1>
+            <a href="{% url 'users:user_detail' user.id %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to User
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirm User Deletion
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-warning me-2"></i>Warning!
+                    </h6>
+                    <p class="mb-0">You are about to permanently delete a user. This action cannot be undone.</p>
+                </div>
+
+                <!-- User Information -->
+                <div class="row">
+                    <div class="col-md-3 text-center">
+                        <div class="user-avatar mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                            {{ user.first_name.0 }}{{ user.last_name.0 }}
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <h5>{{ user.full_name }}</h5>
+                        <p class="text-muted mb-2">{{ user.email }}</p>
+                        <p class="mb-2">
+                            <strong>Status:</strong> 
+                            <span class="badge bg-{% if user.status == 'active' %}success{% elif user.status == 'inactive' %}warning{% else %}danger{% endif %} status-badge">
+                                {{ user.get_status_display }}
+                            </span>
+                        </p>
+                        <p class="mb-0">
+                            <strong>Created:</strong> {{ user.created_at|date:"F d, Y" }}
+                        </p>
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Deletion Impact -->
+                <div class="mb-4">
+                    <h6 class="text-danger">
+                        <i class="fas fa-info-circle me-2"></i>What will be deleted:
+                    </h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-danger me-2"></i>User profile information</li>
+                        <li><i class="fas fa-check text-danger me-2"></i>Contact details</li>
+                        <li><i class="fas fa-check text-danger me-2"></i>All associated data</li>
+                    </ul>
+                </div>
+
+                <!-- Confirmation Form -->
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="confirmation" class="form-label">
+                            Type <strong>{{ user.full_name }}</strong> to confirm deletion:
+                        </label>
+                        <input type="text" class="form-control" id="confirmation" name="confirmation" 
+                               placeholder="Enter user's full name" required>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'users:user_detail' user.id %}" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger" id="deleteBtn" disabled>
+                            <i class="fas fa-trash me-2"></i>Delete User Permanently
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    const expectedName = "{{ user.full_name }}";
+    const deleteBtn = $('#deleteBtn');
+    const confirmationInput = $('#confirmation');
+
+    confirmationInput.on('input', function() {
+        const inputValue = $(this).val().trim();
+        if (inputValue === expectedName) {
+            deleteBtn.prop('disabled', false).removeClass('btn-danger').addClass('btn-danger');
+        } else {
+            deleteBtn.prop('disabled', true);
+        }
+    });
+
+    // Prevent accidental form submission
+    $('form').on('submit', function(e) {
+        if (confirmationInput.val().trim() !== expectedName) {
+            e.preventDefault();
+            alert('Please type the user\'s full name exactly as shown to confirm deletion.');
+        }
+    });
+});
+</script>
+{% endblock %}
